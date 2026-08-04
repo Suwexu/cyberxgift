@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07090f">
+<title>CYBER X GIFT</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark">CYBER<em>X</em>GIFT</span>
+    <span class="brand-sub" id="brandSub">бесплатный кейс раз в 24 часа</span>
+  </div>
+  <div class="user" id="userChip" hidden>
+    <img id="userAvatar" alt="" width="28" height="28">
+    <span id="userName"></span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab is-active" data-tab="case" role="tab">Кейс</button>
+  <button class="tab" data-tab="basket" role="tab">Корзина <span class="badge" id="basketBadge" hidden>0</span></button>
+  <button class="tab" data-tab="drop" role="tab">Содержимое</button>
+</nav>
+
+<main>
+  <!-- ---------- КЕЙС ---------- -->
+  <section class="panel is-visible" id="tab-case">
+    <div class="reel-frame" id="reelFrame">
+      <div class="reel-fade left"></div>
+      <div class="reel-fade right"></div>
+      <div class="reel" id="reel"></div>
+      <div class="marker"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+
+    <div class="control">
+      <button class="spin" id="spinBtn" disabled>
+        <span class="spin-label" id="spinLabel">Загрузка…</span>
+        <span class="spin-note" id="spinNote"></span>
+      </button>
+      <p class="hint" id="hint">Приз падает в корзину. Забери его в течение 24 часов, иначе он сгорит.</p>
+    </div>
+  </section>
+
+  <!-- ---------- КОРЗИНА ---------- -->
+  <section class="panel" id="tab-basket">
+    <div class="grid" id="basketGrid"></div>
+    <div class="empty" id="basketEmpty" hidden>
+      <p class="empty-title">В корзине пусто</p>
+      <p class="empty-text">Открути кейс — приз появится здесь и будет ждать сутки.</p>
+    </div>
+  </section>
+
+  <!-- ---------- СОДЕРЖИМОЕ ---------- -->
+  <section class="panel" id="tab-drop">
+    <p class="section-note">Честные шансы. Пересчитываются автоматически, когда админ меняет призы.</p>
+    <ul class="chances" id="chancesList"></ul>
+  </section>
+</main>
+
+<!-- всплывающее окно выигрыша -->
+<div class="modal" id="winModal" hidden>
+  <div class="modal-card" id="winCard">
+    <p class="modal-eyebrow">Выпало</p>
+    <img class="modal-img" id="winImg" alt="">
+    <h2 class="modal-title" id="winTitle"></h2>
+    <p class="modal-rarity" id="winRarity"></p>
+    <button class="btn-primary" id="winToBasket">В корзину</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/static/app.js?v=1"></script>
+</body>
+</html>

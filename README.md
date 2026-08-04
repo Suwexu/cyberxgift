@@ -79,7 +79,8 @@ DATABASE_URL=${{Postgres.DATABASE_URL}}
 Случайные строки удобно получить так: `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 
 `DATABASE_URL` пиши именно ссылкой `${{Postgres.DATABASE_URL}}` — Railway подставит адрес базы сам.
-`PORT` задавать не нужно, платформа выдаёт его сама.
+Переменную `PORT=8080` задай явно: Railway маршрутизирует домен на конкретный порт, и если приложение
+слушает другой, healthcheck будет падать с `service unavailable`.
 
 ## Шаг 5. Домен cyberxgift.ru
 
@@ -158,6 +159,9 @@ python -m tests.test_core
 
 | Симптом | Причина и решение |
 |---|---|
+| `Healthcheck failed — service unavailable` | Приложение не слушает тот порт, куда стучится Railway. Задай переменную `PORT=8080` и убедись, что стартовая команда — `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}`. Смотри вкладку **Deploy Logs**, а не Build Logs: там видна настоящая ошибка старта. |
+| В Deploy Logs `Error: Invalid value for '--port'` | Переменная `PORT` пустая. Добавь `PORT=8080` в Variables. |
+| Cloudflare: `ERR_TOO_MANY_REDIRECTS` или 521 | В Cloudflare режим SSL/TLS должен быть **Full**, а не Flexible. |
 | В приложении «Открой приложение через бота» | Страницу открыли в обычном браузере — `initData` нет. Открывай через кнопку бота. |
 | «Сессия устарела» | Мини-приложение провисело открытым больше суток, просто перезапусти его. |
 | Бот молчит | Проверь логи Railway: `Вебхук установлен: …`. Если нет — не задан `BOT_TOKEN` или `WEBAPP_URL`. |
