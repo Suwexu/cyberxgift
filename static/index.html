@@ -1,15 +1,28 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#07090f">
-<title>CYBER X GIFT</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#07090f">
+  <title>CYBER X GIFT</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=2">
+
+  <!-- ================= ФИКС 1 ==================================================
+       Окно выигрыша скрыто HTML-атрибутом hidden. Этот атрибут работает только
+       через стиль браузера по умолчанию ([hidden]{display:none}), а любое
+       авторское правило вида .modal{display:flex} его перебивает — авторские
+       стили всегда сильнее браузерных. Из-за этого пустая модалка «ВЫПАЛО»
+       висела поверх рулетки и не закрывалась.
+       Правило ниже идёт ПОСЛЕ style.css, поэтому чинит все скрытые элементы
+       сразу: #winModal, #userChip, #basketBadge, #basketEmpty, #toast.
+       ========================================================================= -->
+  <style>
+    [hidden] { display: none !important; }
+  </style>
 </head>
 <body>
 
@@ -40,7 +53,6 @@
       <div class="marker"></div>
       <div class="flash" id="flash"></div>
     </div>
-
     <div class="control">
       <button class="spin" id="spinBtn" disabled>
         <span class="spin-label" id="spinLabel">Загрузка…</span>
@@ -79,6 +91,43 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="/static/app.js?v=1"></script>
+<script src="/static/app.js?v=2"></script>
+
+<!-- ================= ФИКС 2 ==================================================
+     Страховка на случай, если app.js не загрузился или упал с ошибкой: окно
+     выигрыша всё равно можно закрыть — кнопкой, тапом по фону, Escape и
+     системной кнопкой «Назад» в Telegram. Скрипт стоит ПОСЛЕ app.js, поэтому
+     ничего в нём не ломает: он только добавляет свои обработчики.
+     ========================================================================= -->
+<script>
+(function () {
+  var modal = document.getElementById('winModal');
+  if (!modal) return;
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+
+  function close() {
+    modal.hidden = true;
+    modal.classList.remove('is-open', 'is-visible', 'show');
+    if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch (e) {} }
+  }
+
+  // на старте окно закрываем, только если оно пустое (значит, открылось не по делу)
+  var title = document.getElementById('winTitle');
+  if (!title || !title.textContent.trim()) close();
+
+  modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  var btn = document.getElementById('winToBasket');
+  if (btn) btn.addEventListener('click', close);
+
+  if (tg && tg.BackButton && tg.BackButton.onClick) {
+    try { tg.BackButton.onClick(close); } catch (e) {}
+  }
+  if (tg && tg.ready) { try { tg.ready(); tg.expand(); } catch (e) {} }
+})();
+</script>
+
 </body>
 </html>
