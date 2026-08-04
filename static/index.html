@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#07080D">
+  <meta name="theme-color" content="#000000">
   <title>CYBER X GIFT</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=3">
+  <link rel="stylesheet" href="/static/style.css?v=4">
 
   <!-- Фикс: атрибут hidden должен побеждать любые правила display.
        Дублируется здесь на случай, если style.css не подгрузился. -->
@@ -84,7 +84,7 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="/static/app.js?v=3"></script>
+<script src="/static/app.js?v=4"></script>
 
 <!-- Страховка: окно выигрыша закрывается кнопкой, тапом по фону, Escape
      и системной кнопкой «Назад», даже если app.js упал. -->
@@ -115,7 +115,7 @@
   }
   if (tg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
-    try { tg.setHeaderColor('#07080D'); tg.setBackgroundColor('#07080D'); } catch (e) {}
+    try { tg.setHeaderColor('#000000'); tg.setBackgroundColor('#000000'); } catch (e) {}
   }
 })();
 </script>

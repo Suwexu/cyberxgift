@@ -1,42 +1,43 @@
 /* =========================================================================
-   CYBER X GIFT — тема «киберклуб»
+   CYBER X GIFT — тема в фирменных цветах CyberX Community
    Полная замена static/style.css
    -------------------------------------------------------------------------
-   Палитра, типографика и геометрия собраны в переменных ниже — меняются
-   в одном месте, без правки остального файла.
+   Палитра снята с логотипа сети: чёрный фон, красный «X», белая типографика.
+   Всё настраивается в блоке :root ниже.
    ========================================================================= */
 
 :root {
-  /* --- фон и поверхности --- */
-  --void:        #07080D;   /* фон приложения */
-  --carbon:      #0E1120;   /* панели, карточки */
-  --carbon-2:    #141931;   /* поверхность повыше: таб-бар, модалка */
-  --steel:       #232945;   /* границы, разделители */
+  /* --- фон и поверхности (нейтральные, без синевы — как на логотипе) --- */
+  --void:        #000000;   /* фон приложения */
+  --carbon:      #0F0F11;   /* панели, карточки */
+  --carbon-2:    #17171A;   /* поверхность повыше: таб-бар, модалка */
+  --steel:       #2A2A30;   /* границы, разделители */
 
-  /* --- неон --- */
-  --violet:      #6C4CFF;   /* основной акцент */
-  --ice:         #24E3FF;   /* второй акцент */
-  --hot:         #FF2E88;   /* тревога: таймер, «сгорает» */
-  --beam: linear-gradient(135deg, var(--violet) 0%, var(--ice) 100%);
+  /* --- фирменный красный --- */
+  --red:         #E31E24;   /* основной акцент, как «X» на знаке */
+  --red-hot:     #FF3B41;   /* блик градиента */
+  --red-deep:    #A50F14;   /* тень градиента */
+  --beam: linear-gradient(135deg, var(--red-hot) 0%, var(--red) 55%, var(--red-deep) 100%);
+
+  --warn:        #F2A33C;   /* таймер «сгорает через…» — янтарь, чтобы не спорил с красным */
 
   /* --- текст --- */
-  --text:        #E8EBF7;
-  --muted:       #8A93B2;
-  --dim:         #5A6280;
+  --text:        #F4F4F6;
+  --muted:       #9A9AA4;
+  --dim:         #62626C;
 
-  /* --- редкости (порядок как в админке) --- */
-  --r-common:    #5A6B8C;
-  --r-uncommon:  #3FB6E8;
-  --r-rare:      #4B6BFF;
-  --r-mythical:  #A24BFF;
-  --r-legendary: #FF3D9A;
-  --r-covert:    #FF4B3D;
-  --rar:         var(--violet);   /* значение по умолчанию, перебивается ниже */
+  /* --- редкости (covert = фирменный красный, вершина линейки) --- */
+  --r-common:    #6E6E78;
+  --r-uncommon:  #5B8FB9;
+  --r-rare:      #4E6FE0;
+  --r-mythical:  #9B51E0;
+  --r-legendary: #F2A33C;
+  --r-covert:    var(--red);
+  --rar:         var(--red);   /* значение по умолчанию, перебивается ниже */
 
   /* --- геометрия ленты рулетки -------------------------------------------
-     ВАЖНО: если после смены темы маркер перестал попадать в центр карточки,
-     значит в app.js ширина карточки и отступ заданы числом. Поставь здесь
-     ровно те же значения — и всё сойдётся.
+     ВАЖНО: если маркер не попадает ровно в центр карточки — значит в app.js
+     ширина карточки и отступ заданы числом. Поставь здесь те же значения.
      --------------------------------------------------------------------- */
   --item-w:      96px;
   --item-gap:    8px;
@@ -73,16 +74,16 @@ body {
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }
 
-/* Фон: сетка серверной стойки + два световых пятна. Только на body,
-   разметку не трогает. */
+/* Фон: сетка серверной стойки и приглушённое красное зарево сверху.
+   Разметку не трогает — всё на псевдоэлементах body. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(60% 40% at 15% 0%,   rgba(108, 76, 255, .22), transparent 70%),
-    radial-gradient(50% 35% at 95% 12%,  rgba(36, 227, 255, .14), transparent 70%),
+    radial-gradient(65% 42% at 20% -4%, rgba(227, 30, 36, .20), transparent 72%),
+    radial-gradient(45% 30% at 96% 10%, rgba(227, 30, 36, .10), transparent 72%),
     var(--void);
 }
 
@@ -94,8 +95,8 @@ body::after {
   pointer-events: none;
   opacity: .5;
   background-image:
-    linear-gradient(rgba(255, 255, 255, .028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .028) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px);
   background-size: 34px 34px, 34px 34px;
   mask-image: linear-gradient(180deg, #000 0%, transparent 65%);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 65%);
@@ -123,17 +124,14 @@ body::after {
   color: var(--text);
 }
 
-/* Фирменный «X» — единственное место, где неон работает в полную силу. */
+/* Фирменный «X» — красный, с наклоном как у мазка на логотипе. */
 .brand-mark em {
   font-style: normal;
   display: inline-block;
   transform: skewX(-12deg);
   padding: 0 3px;
-  background: var(--beam);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: 0 0 18px rgba(108, 76, 255, .55);
+  color: var(--red);
+  text-shadow: 0 0 20px rgba(227, 30, 36, .65);
 }
 
 .brand-sub {
@@ -151,7 +149,7 @@ body::after {
   padding: 5px 12px 5px 5px;
   border: 1px solid var(--steel);
   border-radius: 999px;
-  background: rgba(20, 25, 49, .7);
+  background: rgba(23, 23, 26, .8);
   font-size: 12.5px;
   color: var(--muted);
   max-width: 46%;
@@ -180,7 +178,7 @@ body::after {
   padding: 5px;
   border: 1px solid var(--steel);
   border-radius: var(--radius);
-  background: rgba(14, 17, 32, .75);
+  background: rgba(15, 15, 17, .8);
   backdrop-filter: blur(8px);
 }
 
@@ -209,8 +207,8 @@ body::after {
 
 .tab.is-active {
   color: #fff;
-  background: linear-gradient(180deg, rgba(108, 76, 255, .28), rgba(108, 76, 255, .10));
-  box-shadow: inset 0 0 0 1px rgba(108, 76, 255, .5);
+  background: linear-gradient(180deg, rgba(227, 30, 36, .30), rgba(227, 30, 36, .10));
+  box-shadow: inset 0 0 0 1px rgba(227, 30, 36, .55);
 }
 
 .badge {
@@ -221,7 +219,7 @@ body::after {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--hot);
+  background: var(--red);
   color: #fff;
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -249,7 +247,7 @@ main { padding: 0 16px; }
   border: 1px solid var(--steel);
   border-radius: var(--radius);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, .04), transparent 40%),
+    linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 40%),
     var(--carbon);
   clip-path: polygon(
     var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)),
@@ -266,7 +264,7 @@ main { padding: 0 16px; }
   bottom: -1px;
   height: 2px;
   background: var(--beam);
-  opacity: .8;
+  opacity: .85;
   filter: blur(.5px);
 }
 
@@ -333,8 +331,8 @@ main { padding: 0 16px; }
 .reel-fade.left  { left: 0;  background: linear-gradient(90deg, var(--void) 10%, transparent); }
 .reel-fade.right { right: 0; background: linear-gradient(270deg, var(--void) 10%, transparent); }
 
-/* Маркер — лезвие с ромбами на концах и световым столбом. Это подпись
-   всего экрана, поэтому неон разрешён только здесь и на «X» в логотипе. */
+/* Маркер — красное лезвие с белыми ромбами на концах: те же два цвета,
+   что и на знаке сети. Это подпись всего экрана. */
 .marker {
   position: absolute;
   top: 0;
@@ -343,8 +341,8 @@ main { padding: 0 16px; }
   width: 2px;
   margin-left: -1px;
   z-index: 4;
-  background: var(--beam);
-  box-shadow: 0 0 14px 2px rgba(108, 76, 255, .75);
+  background: linear-gradient(180deg, #fff 0%, var(--red) 22%, var(--red) 78%, #fff 100%);
+  box-shadow: 0 0 16px 2px rgba(227, 30, 36, .8);
 }
 
 .marker::before,
@@ -355,9 +353,9 @@ main { padding: 0 16px; }
   width: 9px;
   height: 9px;
   margin-left: -4.5px;
-  background: var(--ice);
+  background: #fff;
   transform: rotate(45deg);
-  box-shadow: 0 0 10px rgba(36, 227, 255, .9);
+  box-shadow: 0 0 10px rgba(227, 30, 36, .95);
 }
 
 .marker::before { top: -4px; }
@@ -369,7 +367,7 @@ main { padding: 0 16px; }
   z-index: 5;
   opacity: 0;
   pointer-events: none;
-  background: radial-gradient(45% 90% at 50% 50%, rgba(255, 255, 255, .85), transparent 70%);
+  background: radial-gradient(45% 90% at 50% 50%, rgba(255, 255, 255, .9), rgba(227, 30, 36, .35) 45%, transparent 72%);
 }
 
 .flash.is-on,
@@ -392,14 +390,14 @@ main { padding: 0 16px; }
   padding: 15px 18px;
   border: 0;
   background: var(--beam);
-  color: #0A0B14;
+  color: #fff;
   font-family: var(--font-display);
   cursor: pointer;
   clip-path: polygon(
     var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)),
     calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer)
   );
-  box-shadow: 0 10px 30px -12px rgba(108, 76, 255, .9);
+  box-shadow: 0 10px 30px -12px rgba(227, 30, 36, .95);
   transition: transform .12s ease, filter .18s ease;
 }
 
@@ -427,7 +425,7 @@ main { padding: 0 16px; }
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: .02em;
-  opacity: .78;
+  opacity: .85;
 }
 
 .spin:disabled .spin-note { color: var(--muted); opacity: 1; }
@@ -484,17 +482,17 @@ main { padding: 0 16px; }
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
-  color: var(--hot);
+  color: var(--warn);
 }
 
 .grid > * button {
   margin-top: auto;
   width: 100%;
   padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--ice) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--red) 65%, transparent);
   border-radius: 9px;
-  background: rgba(36, 227, 255, .1);
-  color: var(--ice);
+  background: rgba(227, 30, 36, .12);
+  color: #fff;
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
@@ -504,7 +502,7 @@ main { padding: 0 16px; }
   transition: background .18s ease;
 }
 
-.grid > * button:hover { background: rgba(36, 227, 255, .2); }
+.grid > * button:hover { background: rgba(227, 30, 36, .26); }
 .grid > * button:disabled { border-color: var(--steel); background: none; color: var(--dim); cursor: default; }
 
 /* ---------------------------------------------------------- ПУСТОЙ ЭКРАН -- */
@@ -583,7 +581,7 @@ main { padding: 0 16px; }
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(5, 6, 12, .78);
+  background: rgba(0, 0, 0, .82);
   backdrop-filter: blur(6px);
   animation: fade .2s ease both;
 }
@@ -604,7 +602,7 @@ main { padding: 0 16px; }
     18px 0, 100% 0, 100% calc(100% - 18px),
     calc(100% - 18px) 100%, 0 100%, 0 18px
   );
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .9);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .95);
   animation: pop .26s cubic-bezier(.2, .9, .25, 1.1) both;
 }
 
@@ -652,7 +650,7 @@ main { padding: 0 16px; }
   padding: 13px;
   border: 0;
   background: var(--beam);
-  color: #0A0B14;
+  color: #fff;
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 700;
@@ -676,7 +674,7 @@ main { padding: 0 16px; }
   padding: 11px 18px;
   border: 1px solid var(--steel);
   border-radius: 999px;
-  background: rgba(14, 17, 32, .96);
+  background: rgba(15, 15, 17, .97);
   color: var(--text);
   font-size: 13px;
   text-align: center;
@@ -706,7 +704,7 @@ main { padding: 0 16px; }
 /* ------------------------------------------------------------- МЕЛОЧИ -- */
 
 :focus-visible {
-  outline: 2px solid var(--ice);
+  outline: 2px solid var(--red);
   outline-offset: 2px;
 }
 
