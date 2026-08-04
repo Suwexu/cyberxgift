@@ -1,207 +1,725 @@
+/* =========================================================================
+   CYBER X GIFT — тема «киберклуб»
+   Полная замена static/style.css
+   -------------------------------------------------------------------------
+   Палитра, типографика и геометрия собраны в переменных ниже — меняются
+   в одном месте, без правки остального файла.
+   ========================================================================= */
+
 :root {
-  --void: #07090f;
-  --steel: #10141d;
-  --steel-2: #161c28;
-  --line: rgba(126, 148, 190, .16);
-  --ice: #dde5f4;
-  --muted: #8494b1;
-  --mint: #21e6b4;
-  --amber: #ffb020;
+  /* --- фон и поверхности --- */
+  --void:        #07080D;   /* фон приложения */
+  --carbon:      #0E1120;   /* панели, карточки */
+  --carbon-2:    #141931;   /* поверхность повыше: таб-бар, модалка */
+  --steel:       #232945;   /* границы, разделители */
 
-  --r-common: #7d92b5;
-  --r-uncommon: #3aa3ff;
-  --r-rare: #7b5cff;
-  --r-mythical: #d34bff;
-  --r-legendary: #ff4d6d;
-  --r-covert: #ffb020;
+  /* --- неон --- */
+  --violet:      #6C4CFF;   /* основной акцент */
+  --ice:         #24E3FF;   /* второй акцент */
+  --hot:         #FF2E88;   /* тревога: таймер, «сгорает» */
+  --beam: linear-gradient(135deg, var(--violet) 0%, var(--ice) 100%);
 
-  --card: 96px;
-  --gap: 8px;
-  --step: 104px;
+  /* --- текст --- */
+  --text:        #E8EBF7;
+  --muted:       #8A93B2;
+  --dim:         #5A6280;
+
+  /* --- редкости (порядок как в админке) --- */
+  --r-common:    #5A6B8C;
+  --r-uncommon:  #3FB6E8;
+  --r-rare:      #4B6BFF;
+  --r-mythical:  #A24BFF;
+  --r-legendary: #FF3D9A;
+  --r-covert:    #FF4B3D;
+  --rar:         var(--violet);   /* значение по умолчанию, перебивается ниже */
+
+  /* --- геометрия ленты рулетки -------------------------------------------
+     ВАЖНО: если после смены темы маркер перестал попадать в центр карточки,
+     значит в app.js ширина карточки и отступ заданы числом. Поставь здесь
+     ровно те же значения — и всё сойдётся.
+     --------------------------------------------------------------------- */
+  --item-w:      96px;
+  --item-gap:    8px;
+  --reel-h:      132px;
+
+  --radius:      14px;
+  --chamfer:     12px;   /* размер срезанного угла */
+
+  --font-display: 'Chakra Petch', 'Inter', system-ui, sans-serif;
+  --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Атрибут hidden всегда сильнее любых правил display ниже. */
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
 
 body {
-  margin: 0;
-  padding: 0 0 32px;
-  background:
-    radial-gradient(120% 60% at 50% -10%, #12203a 0%, transparent 60%),
-    var(--void);
-  color: var(--ice);
-  font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.45;
-  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }
 
-/* ---------- шапка ---------- */
-.top {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 16px 16px 12px;
+/* Фон: сетка серверной стойки + два световых пятна. Только на body,
+   разметку не трогает. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(60% 40% at 15% 0%,   rgba(108, 76, 255, .22), transparent 70%),
+    radial-gradient(50% 35% at 95% 12%,  rgba(36, 227, 255, .14), transparent 70%),
+    var(--void);
 }
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .028) 1px, transparent 1px);
+  background-size: 34px 34px, 34px 34px;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 65%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 65%);
+}
+
+/* ---------------------------------------------------------------- ШАПКА -- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+}
+
+.brand { min-width: 0; }
+
 .brand-mark {
   display: block;
-  font-family: "Chakra Petch", sans-serif;
-  font-weight: 700; font-size: 19px; letter-spacing: .14em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--text);
 }
-.brand-mark em { font-style: normal; color: var(--mint); }
-.brand-sub { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+
+/* Фирменный «X» — единственное место, где неон работает в полную силу. */
+.brand-mark em {
+  font-style: normal;
+  display: inline-block;
+  transform: skewX(-12deg);
+  padding: 0 3px;
+  background: var(--beam);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 18px rgba(108, 76, 255, .55);
+}
+
+.brand-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
 .user {
-  display: flex; align-items: center; gap: 8px;
-  padding: 5px 10px 5px 5px;
-  background: var(--steel); border: 1px solid var(--line); border-radius: 999px;
-  font-size: 12px; white-space: nowrap; max-width: 45vw; overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border: 1px solid var(--steel);
+  border-radius: 999px;
+  background: rgba(20, 25, 49, .7);
+  font-size: 12.5px;
+  color: var(--muted);
+  max-width: 46%;
 }
-.user img { border-radius: 50%; object-fit: cover; background: var(--steel-2); }
 
-/* ---------- вкладки ---------- */
+.user img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--steel);
+}
+
+.user span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- ВКЛАДКИ -- */
+
 .tabs {
-  display: flex; gap: 4px; margin: 0 16px 16px;
-  background: var(--steel); border: 1px solid var(--line); border-radius: 12px; padding: 4px;
+  display: flex;
+  gap: 6px;
+  margin: 0 16px 18px;
+  padding: 5px;
+  border: 1px solid var(--steel);
+  border-radius: var(--radius);
+  background: rgba(14, 17, 32, .75);
+  backdrop-filter: blur(8px);
 }
+
 .tab {
-  flex: 1; padding: 9px 6px; border: 0; border-radius: 9px;
-  background: transparent; color: var(--muted); cursor: pointer;
-  font-family: "Chakra Petch", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .06em;
-  display: flex; align-items: center; justify-content: center; gap: 6px;
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease;
 }
-.tab.is-active { background: var(--steel-2); color: var(--ice); box-shadow: inset 0 0 0 1px var(--line); }
-.tab:focus-visible, button:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+
+.tab:hover { color: var(--text); }
+
+.tab.is-active {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(108, 76, 255, .28), rgba(108, 76, 255, .10));
+  box-shadow: inset 0 0 0 1px rgba(108, 76, 255, .5);
+}
+
 .badge {
-  min-width: 18px; padding: 0 5px; border-radius: 999px;
-  background: var(--mint); color: #04120e; font-size: 11px; font-weight: 700; line-height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--hot);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
 }
 
-.panel { display: none; padding: 0 16px; }
-.panel.is-visible { display: block; animation: fade .25s ease; }
-@keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+/* -------------------------------------------------------------- ПАНЕЛИ -- */
 
-/* ---------- рулетка ---------- */
+main { padding: 0 16px; }
+
+.panel { display: none; }
+.panel.is-visible { display: block; animation: rise .28s ease both; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* -------------------------------------------------------------- РУЛЕТКА -- */
+
 .reel-frame {
-  position: relative; height: 132px; overflow: hidden;
-  background: linear-gradient(180deg, var(--steel-2), var(--steel));
-  border: 1px solid var(--line); border-radius: 14px;
+  position: relative;
+  height: var(--reel-h);
+  overflow: hidden;
+  border: 1px solid var(--steel);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .04), transparent 40%),
+    var(--carbon);
+  clip-path: polygon(
+    var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)),
+    calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer)
+  );
 }
-.reel { display: flex; gap: var(--gap); padding: 18px 0; will-change: transform; }
-.reel-item {
-  flex: 0 0 var(--card); height: 96px; border-radius: 10px;
-  background: #0c111a center/60% no-repeat;
-  border: 1px solid var(--line); border-bottom: 3px solid var(--rc, var(--r-common));
-  display: flex; align-items: center; justify-content: center; overflow: hidden;
+
+/* нижняя подсветка корпуса */
+.reel-frame::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -1px;
+  height: 2px;
+  background: var(--beam);
+  opacity: .8;
+  filter: blur(.5px);
 }
-.reel-item img { max-width: 74%; max-height: 74%; object-fit: contain; }
+
+.reel {
+  display: flex;
+  align-items: center;
+  gap: var(--item-gap);
+  height: 100%;
+  padding: 0 8px;
+  will-change: transform;
+  transition: transform 6.2s cubic-bezier(.12, .78, .16, 1);
+}
+
+/* Карточки внутри ленты рисует app.js, поэтому стилизуем любых потомков —
+   имена классов знать не нужно. */
+.reel > * {
+  position: relative;
+  flex: 0 0 var(--item-w);
+  width: var(--item-w);
+  height: calc(var(--reel-h) - 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid color-mix(in srgb, var(--rar) 45%, transparent);
+  border-bottom: 3px solid var(--rar);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--rar) 18%, transparent), transparent 70%),
+    var(--carbon-2);
+  overflow: hidden;
+}
+
+.reel > * img {
+  width: 100%;
+  height: 52px;
+  object-fit: contain;
+}
+
+.reel > * span,
+.reel > * p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.reel-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 62px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.reel-fade.left  { left: 0;  background: linear-gradient(90deg, var(--void) 10%, transparent); }
+.reel-fade.right { right: 0; background: linear-gradient(270deg, var(--void) 10%, transparent); }
+
+/* Маркер — лезвие с ромбами на концах и световым столбом. Это подпись
+   всего экрана, поэтому неон разрешён только здесь и на «X» в логотипе. */
 .marker {
-  position: absolute; top: 6px; bottom: 6px; left: 50%; width: 2px; transform: translateX(-50%);
-  background: linear-gradient(180deg, transparent, var(--mint) 15%, var(--mint) 85%, transparent);
-  box-shadow: 0 0 14px var(--mint); pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  z-index: 4;
+  background: var(--beam);
+  box-shadow: 0 0 14px 2px rgba(108, 76, 255, .75);
 }
-.reel-fade { position: absolute; top: 0; bottom: 0; width: 56px; z-index: 2; pointer-events: none; }
-.reel-fade.left { left: 0; background: linear-gradient(90deg, var(--steel), transparent); }
-.reel-fade.right { right: 0; background: linear-gradient(270deg, var(--steel), transparent); }
+
+.marker::before,
+.marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  background: var(--ice);
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px rgba(36, 227, 255, .9);
+}
+
+.marker::before { top: -4px; }
+.marker::after  { bottom: -4px; }
+
 .flash {
-  position: absolute; inset: 0; opacity: 0; pointer-events: none;
-  background: radial-gradient(60% 80% at 50% 50%, var(--fc, var(--mint)), transparent 70%);
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(45% 90% at 50% 50%, rgba(255, 255, 255, .85), transparent 70%);
 }
-.flash.is-on { animation: pop .7s ease-out; }
-@keyframes pop { 0% { opacity: .85; } 100% { opacity: 0; } }
 
-/* ---------- кнопка ---------- */
-.control { margin-top: 18px; text-align: center; }
+.flash.is-on,
+.flash.is-active,
+.flash.show { animation: flash .55s ease-out; }
+
+@keyframes flash {
+  0%   { opacity: 0; }
+  15%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ------------------------------------------------------- КНОПКА КРУТИТЬ -- */
+
+.control { margin-top: 18px; }
+
 .spin {
-  width: 100%; padding: 15px 18px; border: 0; border-radius: 14px; cursor: pointer;
-  background: linear-gradient(135deg, var(--mint), #12b6d8); color: #04120e;
-  font-family: "Chakra Petch", sans-serif; font-weight: 700; letter-spacing: .08em;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  transition: transform .12s ease, filter .2s ease;
+  display: block;
+  width: 100%;
+  padding: 15px 18px;
+  border: 0;
+  background: var(--beam);
+  color: #0A0B14;
+  font-family: var(--font-display);
+  cursor: pointer;
+  clip-path: polygon(
+    var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)),
+    calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer)
+  );
+  box-shadow: 0 10px 30px -12px rgba(108, 76, 255, .9);
+  transition: transform .12s ease, filter .18s ease;
 }
-.spin:active:not(:disabled) { transform: scale(.985); }
-.spin:disabled { background: var(--steel-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); cursor: default; }
-.spin-label { font-size: 16px; }
-.spin-note { font-size: 11px; font-weight: 500; letter-spacing: .04em; opacity: .8; font-family: Inter, sans-serif; }
-.hint { margin: 12px 4px 0; font-size: 12px; color: var(--muted); }
 
-/* ---------- корзина ---------- */
-.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.cell {
-  position: relative; background: var(--steel); border: 1px solid var(--line);
-  border-radius: 14px; padding: 14px 12px 12px; text-align: center; overflow: hidden;
-}
-.cell::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--rc, var(--r-common));
-}
-.cell.is-new { animation: land .5s cubic-bezier(.2,1.4,.4,1); }
-@keyframes land { from { transform: translateY(-24px) scale(.9); opacity: 0; } }
-.cell.is-gone { animation: burn .45s ease forwards; }
-@keyframes burn { to { opacity: 0; transform: scale(.85); filter: blur(6px); } }
-.cell img { width: 82px; height: 82px; object-fit: contain; }
-.cell-title { font-size: 13px; font-weight: 600; margin: 6px 0 2px; }
-.cell-timer { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.cell-timer.is-urgent { color: var(--r-legendary); }
-.track { height: 3px; margin: 8px 0 10px; background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden; }
-.track span { display: block; height: 100%; background: var(--rc, var(--mint)); transition: width 1s linear; }
-.btn-take {
-  width: 100%; padding: 9px; border: 0; border-radius: 9px; cursor: pointer;
-  background: var(--ice); color: #0a0d14;
-  font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .06em;
-}
-.btn-take:disabled { background: var(--steel-2); color: var(--muted); }
+.spin:active { transform: translateY(1px); }
 
-.empty { padding: 48px 16px; text-align: center; }
-.empty-title { font-family: "Chakra Petch", sans-serif; font-size: 16px; margin: 0 0 6px; letter-spacing: .06em; }
+.spin:disabled {
+  background: var(--carbon-2);
+  color: var(--dim);
+  box-shadow: none;
+  cursor: default;
+}
+
+.spin-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.spin-note {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  opacity: .78;
+}
+
+.spin:disabled .spin-note { color: var(--muted); opacity: 1; }
+
+.hint {
+  margin: 12px 2px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+/* ------------------------------------------------------------- КОРЗИНА -- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* Карточки призов рисует app.js — снова целимся в потомков. */
+.grid > * {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--steel);
+  border-top: 2px solid var(--rar);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--rar) 12%, transparent), transparent 55%),
+    var(--carbon);
+}
+
+.grid > * img {
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+}
+
+.grid > * b,
+.grid > * strong,
+.grid > * h3 {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  line-height: 1.25;
+}
+
+.grid > * small,
+.grid > * time,
+.grid > * .timer {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--hot);
+}
+
+.grid > * button {
+  margin-top: auto;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--ice) 55%, transparent);
+  border-radius: 9px;
+  background: rgba(36, 227, 255, .1);
+  color: var(--ice);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+
+.grid > * button:hover { background: rgba(36, 227, 255, .2); }
+.grid > * button:disabled { border-color: var(--steel); background: none; color: var(--dim); cursor: default; }
+
+/* ---------------------------------------------------------- ПУСТОЙ ЭКРАН -- */
+
+.empty {
+  padding: 44px 20px;
+  border: 1px dashed var(--steel);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.empty-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
 .empty-text { margin: 0; font-size: 13px; color: var(--muted); }
 
-/* ---------- шансы ---------- */
-.section-note { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
-.chances { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.chance {
-  display: flex; align-items: center; gap: 12px;
-  background: var(--steel); border: 1px solid var(--line); border-left: 3px solid var(--rc, var(--r-common));
-  border-radius: 12px; padding: 10px 12px;
-}
-.chance img { width: 44px; height: 44px; object-fit: contain; flex: 0 0 44px; }
-.chance-body { flex: 1; min-width: 0; }
-.chance-title { font-size: 13px; font-weight: 600; }
-.chance-desc { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chance-pct {
-  font-family: "Chakra Petch", sans-serif; font-size: 14px; font-weight: 700;
-  color: var(--rc, var(--ice)); font-variant-numeric: tabular-nums;
+/* ---------------------------------------------------------- СОДЕРЖИМОЕ -- */
+
+.section-note {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
-/* ---------- модалка ---------- */
+.chances {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chances > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--steel);
+  border-left: 3px solid var(--rar);
+  border-radius: 10px;
+  background: var(--carbon);
+  font-size: 13.5px;
+}
+
+.chances > * img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  margin-right: 4px;
+}
+
+.chances > * span:last-child,
+.chances > * b,
+.chances > * strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--rar);
+}
+
+/* ------------------------------------------------------- ОКНО ВЫИГРЫША -- */
+
 .modal {
-  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-  padding: 24px; background: rgba(4, 6, 11, .78); backdrop-filter: blur(6px);
-  animation: fade .2s ease;
-}
-.modal-card {
-  width: 100%; max-width: 320px; text-align: center; padding: 24px 20px 20px;
-  background: linear-gradient(180deg, var(--steel-2), var(--steel));
-  border: 1px solid var(--line); border-radius: 18px;
-  box-shadow: 0 0 60px -18px var(--rc, var(--mint));
-  animation: rise .35s cubic-bezier(.2,1.3,.4,1);
-}
-@keyframes rise { from { transform: translateY(18px) scale(.94); opacity: 0; } }
-.modal-eyebrow { margin: 0; font-size: 11px; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; }
-.modal-img { width: 132px; height: 132px; object-fit: contain; margin: 10px 0; }
-.modal-title { font-family: "Chakra Petch", sans-serif; font-size: 20px; margin: 0 0 4px; letter-spacing: .04em; }
-.modal-rarity { margin: 0 0 18px; font-size: 12px; color: var(--rc, var(--muted)); letter-spacing: .1em; text-transform: uppercase; }
-.btn-primary {
-  width: 100%; padding: 13px; border: 0; border-radius: 12px; cursor: pointer;
-  background: var(--mint); color: #04120e;
-  font-family: "Chakra Petch", sans-serif; font-weight: 700; letter-spacing: .08em;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 6, 12, .78);
+  backdrop-filter: blur(6px);
+  animation: fade .2s ease both;
 }
 
-/* ---------- тост ---------- */
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  padding: 26px 22px 22px;
+  text-align: center;
+  border: 1px solid color-mix(in srgb, var(--rar) 55%, var(--steel));
+  background:
+    radial-gradient(80% 55% at 50% 0%, color-mix(in srgb, var(--rar) 26%, transparent), transparent 70%),
+    var(--carbon-2);
+  clip-path: polygon(
+    18px 0, 100% 0, 100% calc(100% - 18px),
+    calc(100% - 18px) 100%, 0 100%, 0 18px
+  );
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .9);
+  animation: pop .26s cubic-bezier(.2, .9, .25, 1.1) both;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(.94) translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.modal-eyebrow {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: var(--rar);
+}
+
+.modal-img {
+  width: 148px;
+  height: 148px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 26px color-mix(in srgb, var(--rar) 45%, transparent));
+}
+
+.modal-title {
+  margin: 14px 0 4px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  line-height: 1.2;
+}
+
+.modal-rarity {
+  margin: 0 0 20px;
+  font-size: 11.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--rar);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  background: var(--beam);
+  color: #0A0B14;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.btn-primary:active { transform: translateY(1px); }
+
+/* ---------------------------------------------------------------- ТОСТ -- */
+
 .toast {
-  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
-  z-index: 60; max-width: 88vw; padding: 11px 16px;
-  background: var(--steel-2); border: 1px solid var(--line); border-radius: 12px;
-  font-size: 13px; box-shadow: 0 12px 32px rgba(0,0,0,.5);
-  animation: fade .2s ease;
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 60;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 11px 18px;
+  border: 1px solid var(--steel);
+  border-radius: 999px;
+  background: rgba(14, 17, 32, .96);
+  color: var(--text);
+  font-size: 13px;
+  text-align: center;
+  box-shadow: 0 14px 34px -14px #000;
+  animation: rise .2s ease both;
+}
+
+/* ------------------------------------------------------------ РЕДКОСТИ -- */
+/* Класс редкости app.js может вешать на карточку, на модалку или на строку
+   списка — переменная наследуется, поэтому работает в любом случае.
+   Порядок важен: uncommon идёт после common и перебивает его. */
+
+[class*="common"]    { --rar: var(--r-common); }
+[class*="uncommon"]  { --rar: var(--r-uncommon); }
+[class*="rare"]      { --rar: var(--r-rare); }
+[class*="mythical"]  { --rar: var(--r-mythical); }
+[class*="legendary"] { --rar: var(--r-legendary); }
+[class*="covert"]    { --rar: var(--r-covert); }
+
+[data-rarity="common"]    { --rar: var(--r-common); }
+[data-rarity="uncommon"]  { --rar: var(--r-uncommon); }
+[data-rarity="rare"]      { --rar: var(--r-rare); }
+[data-rarity="mythical"]  { --rar: var(--r-mythical); }
+[data-rarity="legendary"] { --rar: var(--r-legendary); }
+[data-rarity="covert"]    { --rar: var(--r-covert); }
+
+/* ------------------------------------------------------------- МЕЛОЧИ -- */
+
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+}
+
+@media (max-width: 340px) {
+  :root { --item-w: 82px; --reel-h: 118px; }
+  .grid { grid-template-columns: 1fr; }
+  .brand-mark { font-size: 19px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+  .reel { transition: none !important; }
 }
