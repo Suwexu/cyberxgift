@@ -1,4 +1,5 @@
 """Конфигурация приложения. Все значения берутся из переменных окружения."""
+
 import os
 from pathlib import Path
 
@@ -39,8 +40,13 @@ DEFAULT_SPIN_COOLDOWN_HOURS = _int("SPIN_COOLDOWN_HOURS", 24)
 DEFAULT_CLAIM_WINDOW_HOURS = _int("CLAIM_WINDOW_HOURS", 24)
 
 # --- Прочее ---
-PORT = _int("PORT", 8080)
+PORT = _int("PORT", 8000)
 INITDATA_MAX_AGE = _int("INITDATA_MAX_AGE", 86400)  # сколько секунд initData считается свежей
+
+# Путь к файлу SQLite. Нужен, только когда DATABASE_URL не задан.
+# На Railway укажи путь внутри примонтированного тома, например /data/cyberxgift.db,
+# иначе база лежит в контейнере и стирается при каждом деплое.
+SQLITE_PATH = Path(os.getenv("SQLITE_PATH", BASE_DIR / "cyberxgift.db"))
 
 
 def database_url() -> str:
@@ -49,7 +55,7 @@ def database_url() -> str:
 
     raw = os.getenv("DATABASE_URL", "").strip()
     if not raw:
-        return "sqlite+aiosqlite:///./cyberxgift.db"
+        return f"sqlite+aiosqlite:///{SQLITE_PATH}"
     if raw.startswith("postgres://"):
         raw = "postgresql://" + raw[len("postgres://"):]
     if raw.startswith("postgresql://"):
@@ -63,3 +69,47 @@ def database_url() -> str:
 
 
 DATABASE_URL = database_url()
+DB_IS_SQLITE = DATABASE_URL.startswith("sqlite")
+
+
+# --- Проверка хранилища -----------------------------------------------------
+# Файловая система контейнера на Railway обнуляется при каждом деплое. Если база
+# и картинки лежат в ней, призы пропадают после каждого пуша. Проверяем это на
+# старте и пишем в логи явным текстом, чтобы причина не искалась вслепую.
+
+def storage_warnings() -> list[str]:
+    """Возвращает список проблем с постоянным хранением. Пустой список — всё ок."""
+    problems: list[str] = []
+
+    if DB_IS_SQLITE:
+        inside_repo = str(SQLITE_PATH).startswith(str(BASE_DIR))
+        if inside_repo:
+            problems.append(
+                f"База данных — SQLite в файле {SQLITE_PATH}, он лежит внутри контейнера "
+                "и стирается при каждом деплое. Подключи PostgreSQL и задай "
+                "DATABASE_URL=${{Postgres.DATABASE_URL}} — либо примонтируй том и задай "
+                "SQLITE_PATH=/data/cyberxgift.db."
+            )
+
+    uploads_inside_static = str(UPLOAD_DIR.resolve()).startswith(str(STATIC_DIR.resolve()))
+    if uploads_inside_static and not os.path.ismount(UPLOAD_DIR):
+        problems.append(
+            f"Картинки сохраняются в {UPLOAD_DIR} — это папка контейнера, она тоже обнуляется "
+            "при деплое. В Railway: Settings → Volumes → Add Volume, mount path "
+            f"{UPLOAD_DIR}."
+        )
+
+    return problems
+
+
+try:
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    pass
+
+for _problem in storage_warnings():
+    print(f"[cyberxgift] ВНИМАНИЕ: {_problem}", flush=True)
+
+if not storage_warnings():
+    _kind = "SQLite на томе" if DB_IS_SQLITE else "PostgreSQL"
+    print(f"[cyberxgift] Хранилище постоянное: {_kind}, картинки в {UPLOAD_DIR}", flush=True)

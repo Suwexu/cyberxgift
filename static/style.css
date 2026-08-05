@@ -721,3 +721,138 @@ main { padding: 0 16px; }
   }
   .reel { transition: none !important; }
 }
+
+/* ============================================================== ПОДВАЛ ==
+   Заполняет пустое место под кейсом: три шага «как забрать приз»,
+   бегущая строка и ссылки. Работает на всех вкладках.
+   ====================================================================== */
+
+/* прижимаем подвал к низу экрана, если контента мало */
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; }
+
+.foot {
+  margin-top: 28px;
+  padding: 22px 16px calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--steel);
+  background: linear-gradient(180deg, transparent, rgba(15, 15, 17, .9));
+}
+
+/* --- три шага. Нумерация здесь оправдана: это реальная последовательность --- */
+.steps {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(42, 42, 48, .6);
+}
+
+.steps li:last-child { border-bottom: 0; }
+
+.step-n {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--red);
+  letter-spacing: .04em;
+}
+
+.steps b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.steps span:not(.step-n) {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* --- бегущая строка --- */
+.strip {
+  overflow: hidden;
+  margin: 0 -16px 18px;
+  padding: 9px 0;
+  border-top: 1px solid var(--steel);
+  border-bottom: 1px solid var(--steel);
+  background: rgba(227, 30, 36, .06);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.strip-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+}
+
+.strip-track span {
+  padding-right: 26px;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.strip-track em {
+  font-style: normal;
+  color: var(--red);
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* --- ссылки --- */
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.foot-links a {
+  flex: 1 1 auto;
+  padding: 11px 14px;
+  border: 1px solid var(--steel);
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transition: border-color .18s ease, color .18s ease;
+}
+
+.foot-links a:hover {
+  border-color: color-mix(in srgb, var(--red) 60%, transparent);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip-track { animation: none !important; }
+}

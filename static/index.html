@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=4">
+  <link rel="stylesheet" href="/static/style.css?v=5">
 
   <!-- Фикс: атрибут hidden должен побеждать любые правила display.
        Дублируется здесь на случай, если style.css не подгрузился. -->
@@ -71,6 +71,46 @@
   </section>
 </main>
 
+<!-- Подвал: закрывает пустоту под кейсом и объясняет, что делать с призом. -->
+<footer class="foot">
+  <ol class="steps">
+    <li>
+      <span class="step-n">01</span>
+      <div>
+        <b>Крути кейс</b>
+        <span>Раз в 24 часа, бесплатно. Таймер до следующей прокрутки — на кнопке.</span>
+      </div>
+    </li>
+    <li>
+      <span class="step-n">02</span>
+      <div>
+        <b>Приз падает в корзину</b>
+        <span>Лежит там сутки. Не забрал — сгорает, и слот освобождается.</span>
+      </div>
+    </li>
+    <li>
+      <span class="step-n">03</span>
+      <div>
+        <b>Забери на стойке</b>
+        <span>Нажми «Забрать» и покажи карточку администратору клуба.</span>
+      </div>
+    </li>
+  </ol>
+
+  <div class="strip" aria-hidden="true">
+    <div class="strip-track">
+      <span>Cyber<em>X</em> Gift &nbsp;•&nbsp; кейс каждый день &nbsp;•&nbsp; призы из клуба &nbsp;•&nbsp;</span>
+      <span>Cyber<em>X</em> Gift &nbsp;•&nbsp; кейс каждый день &nbsp;•&nbsp; призы из клуба &nbsp;•&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- Замени ссылки на свои: клуб, канал, чат. -->
+  <div class="foot-links">
+    <a href="https://cyberxcommunity.ru/kluby/" target="_blank" rel="noopener">Клубы сети</a>
+    <a href="https://t.me/cyberx_community" target="_blank" rel="noopener">Наш канал</a>
+  </div>
+</footer>
+
 <!-- всплывающее окно выигрыша -->
 <div class="modal" id="winModal" hidden>
   <div class="modal-card" id="winCard">
@@ -84,7 +124,7 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="/static/app.js?v=4"></script>
+<script src="/static/app.js?v=5"></script>
 
 <!-- Страховка: окно выигрыша закрывается кнопкой, тапом по фону, Escape
      и системной кнопкой «Назад», даже если app.js упал. -->
@@ -117,6 +157,17 @@
     try { tg.ready(); tg.expand(); } catch (e) {}
     try { tg.setHeaderColor('#000000'); tg.setBackgroundColor('#000000'); } catch (e) {}
   }
+
+  // внешние ссылки в подвале открываем средствами Telegram, а не внутри WebView
+  document.querySelectorAll('.foot-links a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (!tg || !tg.openLink) return;
+      e.preventDefault();
+      var url = a.getAttribute('href');
+      if (url.indexOf('https://t.me/') === 0 && tg.openTelegramLink) tg.openTelegramLink(url);
+      else tg.openLink(url);
+    });
+  });
 })();
 </script>
 
